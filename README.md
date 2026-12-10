@@ -36,6 +36,25 @@ PostgreSQL data persists in the `petstore-data` named volume when the containers
 
 The first Compose build downloads the required container images and Maven/npm dependencies. Docker users do not need to install Java, Maven, Node.js, or PostgreSQL separately.
 
+## Optional Bugsink error monitoring
+
+Bugsink can capture Spring Boot backend exceptions for the M2 failure-to-ticket demonstration. It is not started by the default Compose command.
+
+1. Copy `.env.example` to `.env` if you have not already, then set the Bugsink database password, admin password, and a random `BUGSINK_SECRET_KEY` of at least 50 characters. Keep `.env` private.
+2. Start the application and Bugsink using the overlay:
+
+   ```powershell
+   docker compose -f compose.yaml -f compose.bugsink.yaml up --build -d
+   ```
+
+3. Open <http://localhost:8000>, sign in with the configured Bugsink admin account, create a team and a PetStore backend project, then copy its DSN.
+4. Put the DSN in `.env` as `SENTRY_DSN`. Because the backend runs in Compose, replace the DSN hostname `localhost:8000` with `bugsink:8000`; keep the project key and project ID unchanged.
+5. To enable the authenticated, controlled test endpoint for a local demonstration, set `BUGSINK_TEST_ENDPOINT_ENABLED=true` in `.env` and recreate the backend. The endpoint is disabled by default and throws a test exception at `GET /api/demo/bugsink/error`.
+
+The Sentry Java Spring Boot 4 integration reports unhandled controller exceptions. `sentry.send-default-pii` is disabled. Bugsink and its dedicated PostgreSQL database are bound to the local Compose network, with the web UI available only on this computer. The endpoint still requires an authenticated PetStore user. Disable the endpoint after the demonstration and do not expose this local setup publicly.
+
+To stop the stack, run `docker compose -f compose.yaml -f compose.bugsink.yaml down`. This keeps database volumes; add `--volumes` only if you intend to delete application and Bugsink data.
+
 ## Demo accounts and roles
 
 The local demo accounts are created on first startup when `DEMO_USERS_ENABLED=true`:
