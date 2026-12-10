@@ -1,0 +1,47 @@
+services:
+  backend:
+    environment:
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      BUGSINK_TEST_ENDPOINT_ENABLED: ${BUGSINK_TEST_ENDPOINT_ENABLED:-false}
+    depends_on:
+      bugsink:
+        condition: service_healthy
+
+  bugsink-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: bugsink
+      POSTGRES_USER: ${BUGSINK_DB_USER:?Set BUGSINK_DB_USER in .env}
+      POSTGRES_PASSWORD: ${BUGSINK_DB_PASSWORD:?Set BUGSINK_DB_PASSWORD in .env}
+    volumes:
+      - bugsink-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  bugsink:
+    image: bugsink/bugsink:2.7.3
+    environment:
+      SECRET_KEY: ${BUGSINK_SECRET_KEY:?Set BUGSINK_SECRET_KEY in .env}
+      CREATE_SUPERUSER: ${BUGSINK_ADMIN_EMAIL:?Set BUGSINK_ADMIN_EMAIL in .env}:${BUGSINK_ADMIN_PASSWORD:?Set BUGSINK_ADMIN_PASSWORD in .env}
+      PORT: 8000
+      DATABASE_URL: postgresql://${BUGSINK_DB_USER:?Set BUGSINK_DB_USER in .env}:${BUGSINK_DB_PASSWORD:?Set BUGSINK_DB_PASSWORD in .env}@bugsink-db:5432/bugsink
+      BEHIND_HTTPS_PROXY: "false"
+      BASE_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      bugsink-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import requests; requests.get(\"http://localhost:8000/health/ready\").raise_for_status()'"]
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  bugsink-data:
