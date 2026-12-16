@@ -34,8 +34,7 @@ public class AlertController {
     public List<AlertResponse> list(
             @RequestParam(required = false) AlertType type,
             @RequestParam(required = false) Boolean resolved) {
-        throw new IllegalStateException("Controlled Bugsink integration test - temporary");
-        //return alerts.list(type, resolved);
+        return alerts.list(type, resolved);
     }
 
     @PatchMapping("/{id}/resolve")
