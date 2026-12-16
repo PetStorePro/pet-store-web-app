@@ -132,6 +132,25 @@ Paginated endpoints use `page` (1-based, default 1) and `pageSize` (default 50, 
 
 [`factory-fixtures/synthetic-findings.json`](./factory-fixtures/synthetic-findings.json) contains explicitly labeled fictional CWE finding records. It is inert JSON for future factory demonstrations; it is not a scan result, does not point to real source files, and does not add vulnerable or executable code to the application.
 
+## Development
+
+Run the backend and frontend in separate terminals. Start PostgreSQL and configure the backend datasource variables, `JWT_SECRET`, and `CORS_ALLOWED_ORIGINS` as described above.
+
+Backend (Java 21 and Maven required):
+
+```powershell
+mvn -f .\backend\pom.xml spring-boot:run
+```
+
+Frontend (Node.js required):
+
+```powershell
+npm ci
+npm run dev
+```
+
+Vite serves the frontend at <http://localhost:5173> and proxies API requests to the backend at `http://localhost:8080` by default.
+
 ## Development and verification
 
 ### GitHub Actions
