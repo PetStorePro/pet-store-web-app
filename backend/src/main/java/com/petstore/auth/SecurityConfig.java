@@ -101,6 +101,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasAnyRole("MANAGER", "DEVOPS")
                         .requestMatchers("/api/audit-logs/**").hasRole("MANAGER")
                         .requestMatchers("/api/dashboard/**").hasAnyRole("MANAGER", "DEVOPS")
+                        .requestMatchers("/demo/bugsink/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
