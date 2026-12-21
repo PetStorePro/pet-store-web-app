@@ -22,6 +22,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       DEMO_USERS_ENABLED: ${DEMO_USERS_ENABLED:-true}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8081}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      BUGSINK_TEST_ENDPOINT_ENABLED: ${BUGSINK_TEST_ENDPOINT_ENABLED:-false}
     depends_on:
       database:
         condition: service_healthy
