@@ -151,6 +151,29 @@ Paginated endpoints use `page` (1-based, default 1) and `pageSize` (default 50, 
 
 [`factory-fixtures/synthetic-findings.json`](./factory-fixtures/synthetic-findings.json) contains explicitly labeled fictional CWE finding records. It is inert JSON for future factory demonstrations; it is not a scan result, does not point to real source files, and does not add vulnerable or executable code to the application.
 
+## Development
+
+Run PostgreSQL locally (for example, with the Compose database service) and start the backend and frontend in separate terminals. The backend defaults to `jdbc:postgresql://localhost:5432/petstore` with username `petstore`; set `SPRING_DATASOURCE_PASSWORD` to the password for that database user and set `JWT_SECRET` to a generated signing secret. If your database uses different connection details, set `SPRING_DATASOURCE_URL` and `SPRING_DATASOURCE_USERNAME` as well. The default CORS origins already include `http://localhost:5173`.
+
+Backend (Java 21 and Maven required):
+
+```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5432/petstore"
+$env:SPRING_DATASOURCE_USERNAME = "petstore"
+$env:SPRING_DATASOURCE_PASSWORD = "<your local database password>"
+$env:JWT_SECRET = "<your generated signing secret>"
+mvn -f .\backend\pom.xml spring-boot:run
+```
+
+Frontend (Node.js required):
+
+```powershell
+npm ci
+npm run dev
+```
+
+Vite serves the frontend at <http://localhost:5173>. Vite does not proxy API requests; the frontend calls `http://localhost:8080` by default through `VITE_API_BASE_URL`. Set `CORS_ALLOWED_ORIGINS` to include `http://localhost:5173` if you override its default.
+
 ## Development and verification
 
 ### GitHub Actions
